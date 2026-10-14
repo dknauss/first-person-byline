@@ -104,7 +104,7 @@ function first_person_byline_count( $content ) {
 	$text = preg_replace( '/\x{201C}[^\x{201D}]*\x{201D}/u', ' ', $text );
 	$text = preg_replace( '/"[^"]*"/u', ' ', $text );
 
-	// Roman numerals: "chapter I", "Part I", "World War I".
+	// Roman numerals, as in chapter I, Part I, or World War I.
 	$words = array_map(
 		static function ( $word ) {
 			return preg_quote( $word, '/' );

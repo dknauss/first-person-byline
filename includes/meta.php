@@ -2,6 +2,7 @@
 /**
  * The per-post setting and the stored detection result.
  *
+ * Post meta:
  *   first_person_byline        "auto" (default), "show", or "hide".
  *   first_person_byline_count  First-person words found when the post was last
  *                              saved. Set by the plugin; shown in the editor.
@@ -86,18 +87,15 @@ function first_person_byline_on_save( $post_id, $post ) {
 }
 
 /**
- * Whether a post's byline should show.
+ * First Person's own answer for a post: its per-post setting, then the count.
  *
- * @param int $post_id Post ID.
- * @return bool
+ * Ignores Byline Feed. This is what First Person suggests to Byline Feed,
+ * and what it uses on its own when Byline Feed is not active.
+ *
+ * @param WP_Post $post Post.
+ * @return bool Whether the post should carry a personal byline.
  */
-function first_person_byline_should_show( $post_id ) {
-	$post = get_post( $post_id );
-
-	if ( ! $post || ! in_array( $post->post_type, first_person_byline_post_types(), true ) ) {
-		return true;
-	}
-
+function first_person_byline_own_decision( $post ) {
 	$mode = get_post_meta( $post->ID, 'first_person_byline', true );
 
 	if ( 'show' === $mode ) {
@@ -114,11 +112,37 @@ function first_person_byline_should_show( $post_id ) {
 		update_post_meta( $post->ID, 'first_person_byline_count', $count );
 	}
 
+	return (int) $count > 0;
+}
+
+/**
+ * Whether a post's byline should show.
+ *
+ * With Byline Feed active, this is Byline Feed's attribution for the post,
+ * so the visible byline and the structured data can't disagree. First
+ * Person's own answer feeds into that attribution (see byline-feed.php)
+ * unless an editor set Attribution by hand. Without Byline Feed, it is
+ * First Person's own answer.
+ *
+ * @param int $post_id Post ID.
+ * @return bool
+ */
+function first_person_byline_should_show( $post_id ) {
+	$post = get_post( $post_id );
+
+	if ( ! $post || ! in_array( $post->post_type, first_person_byline_post_types(), true ) ) {
+		return true;
+	}
+
+	$show = first_person_byline_has_byline_feed()
+		? 'organization' !== \Byline_Feed\byline_feed_get_author_mode( $post )
+		: first_person_byline_own_decision( $post );
+
 	/**
 	 * Filters whether a post's byline shows.
 	 *
 	 * @param bool $show    Whether to show it.
 	 * @param int  $post_id Post ID.
 	 */
-	return (bool) apply_filters( 'first_person_byline_should_show', (int) $count > 0, $post->ID );
+	return (bool) apply_filters( 'first_person_byline_should_show', $show, $post->ID );
 }

@@ -25,4 +25,10 @@ function first_person_byline_enqueue_editor() {
 		FIRST_PERSON_BYLINE_VERSION,
 		true
 	);
+
+	wp_add_inline_script(
+		'first-person-byline-panel',
+		'window.firstPersonByline = ' . wp_json_encode( array( 'bylineFeed' => first_person_byline_has_byline_feed() ) ) . ';',
+		'before'
+	);
 }

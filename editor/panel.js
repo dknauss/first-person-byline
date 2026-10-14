@@ -1,6 +1,8 @@
 /**
  * Byline panel in the editor sidebar: Automatic, Always show, or Never show,
- * plus what the automatic check found when the post was last saved.
+ * plus what the automatic check found when the post was last saved. With
+ * Byline Feed active, it also says when Byline Feed's Attribution panel has
+ * been set by hand, since that setting then decides.
  *
  * No build step: plain JavaScript against the wp.* globals.
  */
@@ -31,6 +33,8 @@
 			return null;
 		}
 
+		var settings = window.firstPersonByline || {};
+		var attribution = settings.bylineFeed ? meta._byline_author_mode || '' : '';
 		var mode = meta.first_person_byline || 'auto';
 		var count = typeof meta.first_person_byline_count === 'number' ? meta.first_person_byline_count : -1;
 		var found;
@@ -62,6 +66,15 @@
 				},
 			} ),
 			mode === 'auto' ? el( 'p', { style: { marginTop: '12px' } }, found ) : null,
+			attribution
+				? el(
+						'p',
+						{ style: { marginTop: '12px' } },
+						attribution === 'organization'
+							? __( 'The Attribution panel credits this post to the site, so the byline is hidden whatever is chosen here.', 'first-person-byline' )
+							: __( 'The Attribution panel credits this post to its authors, so the byline shows whatever is chosen here.', 'first-person-byline' )
+				  )
+				: null,
 			el(
 				'p',
 				{ style: { color: '#757575', fontSize: '12px' } },
