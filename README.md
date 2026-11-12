@@ -65,6 +65,10 @@ vendor/bin/phpcs
 
 CI runs both, plus PHP 7.4 against WordPress 6.6.
 
+## Roadmap
+
+Next is a release in the WordPress.org plugin directory. See [ROADMAP.md](ROADMAP.md) and [docs/wordpress-org-release.md](docs/wordpress-org-release.md).
+
 ## History
 
 First Person began inside the Counterfoil site (counterfoil.org), where research notes in a collective voice carry no byline. Version 0.2.0 moved it to this repository, added the Byline Feed integration, and added tests.

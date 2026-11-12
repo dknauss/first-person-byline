@@ -11,3 +11,5 @@ phpunit.xml.dist
 phpcs.xml.dist
 .phpunit.result.cache
 CLAUDE.md
+docs
+ROADMAP.md
