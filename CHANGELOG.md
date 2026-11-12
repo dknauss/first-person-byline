@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed: saving in the block editor could fail with “Sorry, you are not allowed to edit the first_person_byline_count custom field” (a 403) when the post had been changed elsewhere after the editor opened it. The count is no longer editable post meta in the REST API; it is a read-only `first_person_byline_count` field on posts, which the Byline panel reads.
+
 ## 0.2.0 — 2026-10-14
 
 - Moved out of the Counterfoil site into its own repository, with PHPUnit tests, PHPCS, and CI.
