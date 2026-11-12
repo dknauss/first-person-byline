@@ -27,6 +27,11 @@
 		var meta = useSelect( function ( select ) {
 			return select( 'core/editor' ).getEditedPostAttribute( 'meta' );
 		}, [] );
+		// The count as saved. It is a read-only field, not meta, so the editor
+		// never sends it back (an old value would fail the save).
+		var savedCount = useSelect( function ( select ) {
+			return select( 'core/editor' ).getCurrentPostAttribute( 'first_person_byline_count' );
+		}, [] );
 		var editPost = useDispatch( 'core/editor' ).editPost;
 
 		if ( ! meta || typeof meta.first_person_byline === 'undefined' ) {
@@ -36,7 +41,7 @@
 		var settings = window.firstPersonByline || {};
 		var attribution = settings.bylineFeed ? meta._byline_author_mode || '' : '';
 		var mode = meta.first_person_byline || 'auto';
-		var count = typeof meta.first_person_byline_count === 'number' ? meta.first_person_byline_count : -1;
+		var count = typeof savedCount === 'number' ? savedCount : -1;
 		var found;
 
 		if ( count < 0 ) {

@@ -5,7 +5,8 @@
  * Post meta:
  *   first_person_byline        "auto" (default), "show", or "hide".
  *   first_person_byline_count  First-person words found when the post was last
- *                              saved. Set by the plugin; shown in the editor.
+ *                              saved. Set by the plugin; shown in the editor
+ *                              through a read-only REST field of the same name.
  *
  * @package FirstPersonByline
  */
@@ -62,12 +63,43 @@ function first_person_byline_register_meta() {
 				'type'          => 'integer',
 				'single'        => true,
 				'default'       => -1,
-				'show_in_rest'  => true,
+				// Not in the REST API as meta. The block editor sends meta back
+				// when it saves, and a count that changed after the editor
+				// loaded would then fail the save with a 403. The editor reads
+				// the count from the read-only field below instead.
+				'show_in_rest'  => false,
 				// Recomputed on every save; there is nothing for an editor to set.
 				'auth_callback' => '__return_false',
 			)
 		);
 	}
+}
+
+add_action( 'rest_api_init', 'first_person_byline_register_rest_field' );
+
+/**
+ * Adds the count to REST responses for posts, as a read-only field.
+ *
+ * Read-only fields are never written from a request, so an old value sent
+ * back by the editor is ignored instead of refused.
+ */
+function first_person_byline_register_rest_field() {
+	register_rest_field(
+		first_person_byline_post_types(),
+		'first_person_byline_count',
+		array(
+			'get_callback' => static function ( $post ) {
+				$count = get_post_meta( (int) $post['id'], 'first_person_byline_count', true );
+				return '' === $count ? -1 : (int) $count;
+			},
+			'schema'       => array(
+				'description' => __( 'First-person words found when the post was last saved, or -1 if it has not been checked yet.', 'first-person-byline' ),
+				'type'        => 'integer',
+				'context'     => array( 'edit' ),
+				'readonly'    => true,
+			),
+		)
+	);
 }
 
 add_action( 'wp_after_insert_post', 'first_person_byline_on_save', 10, 2 );
